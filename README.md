@@ -1,8 +1,39 @@
 # KI-Hedgefonds (Paper-Trading)
 
-Ein **regelbasierter Fonds mit KI-Research**, der vollautomatisch über ein **Alpaca-Paper-Konto** handelt.
-Feste Regeln entscheiden, was gekauft wird. Agenten schreiben Research-Memos und können einen Kauf nur
-bei belegten harten Warnsignalen blockieren.
+Ein **regelbasierter Aktienfonds mit KI-Research**, der vollautomatisch über ein **Alpaca-Paper-Konto**
+handelt, also mit Spielgeld statt echtem Geld.
+
+> **Kein Anlageprodukt und keine Anlageberatung.** Dies ist ein privates Lern- und Forschungsprojekt.
+> Es läuft ausschließlich auf einem Paper-Konto. Ob die Regeln den Markt schlagen, ist **nicht belegt**
+> (siehe [Woher die Regeln kommen](#woher-die-regeln-kommen)).
+
+## Worum es geht
+
+Die Frage hinter dem Projekt: *Wie würde ein kleiner „Hedgefonds“ aussehen, in dem KI-Agenten mitarbeiten,
+und wie verhindert man, dass die KI dabei Unsinn macht?*
+
+Die Antwort dieses Projekts ist eine klare Arbeitsteilung:
+
+| Wer | Entscheidet über | Warum |
+|---|---|---|
+| **Feste Regeln** (Python) | welche Aktien, wie viel, wann umgeschichtet wird | nachprüfbar, testbar, kein Bauchgefühl |
+| **KI-Research-Agent** (Claude) | nur ein Veto gegen einzelne Käufe | Sprachmodelle sind gut im Lesen von Nachrichten, aber schlecht im Vorhersagen von Kursen |
+| **Code-Sicherheitsnetze** | Kreditverbot, Positionsdeckel, Paper-/Live-Sperre | die KI kann sie nicht umgehen |
+
+Die KI darf einen Kauf nur blockieren, wenn sie ein hartes Warnsignal **wörtlich aus den Nachrichten belegt**:
+laufende Übernahme, Insolvenzgefahr, Betrugs- oder Bilanzermittlung oder Delisting. Ein erfundener Grund
+wird im Code erkannt und ignoriert. Dann rückt nach den Regeln die nächstbeste Aktie nach.
+
+**Was das Projekt zeigt:**
+- point-in-time-Fundamentaldaten direkt von der SEC (kein Blick in die Zukunft)
+- Faktor-Scoring mit Sektor-Deckel und Halte-Puffer
+- Trendfolge als Crash-Schutz
+- KI-Agent mit strukturierter Ausgabe und Schutz gegen Prompt-Injection aus News-Texten
+- vollautomatischer Betrieb (Windows-Aufgabe, Raspberry Pi oder Linux-Server)
+- jede Order, jedes Ziel und jedes Memo im SQLite-Journal
+- 45 Tests
+
+## Aufbau
 
 ```
                          100 % Paper-Depot
@@ -23,7 +54,9 @@ bei belegten harten Warnsignalen blockieren.
 Die Trend-Regel wird am ersten Lauf jedes Monats geprüft. An allen anderen Tagen wird nur der Depotstand
 notiert; freies Cash über 3 % (z. B. nach einer Übernahme) wandert in die Trend-Schicht.
 
-**Woher die Regeln kommen:** Der Kern ist H2 aus `point-in-time-fcf-backtest` (vorab registriert).
+## Woher die Regeln kommen
+
+Der Kern ist die Strategie H2 aus meinem separaten Backtest-Projekt `point-in-time-fcf-backtest` (Regeln vorab registriert).
 Dort lag H2 2012–2026 vor Steuern gleichauf mit dem S&P 500 und **wurde nach den eigenen Kriterien
 verworfen** (kein Faktor-Alpha, nach Steuern schlechter als der ETF QUAL). Dieser Fonds beobachtet die
 Regeln vorwärts im Paper-Konto; ein Vorsprung gegenüber dem MSCI World ist nicht belegt und auch nicht
