@@ -1,0 +1,122 @@
+# KI-Hedgefonds – Konfiguration
+# Alles, was du ohne Code-Änderung anpassen willst, steht hier.
+
+mode: paper            # paper | live  (live wird zusätzlich durch LIVE_TRADING_CONFIRMED=yes in .env geschützt)
+
+# Welche Strategie der tägliche Lauf handelt:
+#   fund = regelbasierter Fonds (Kern H2 + Trend-Schicht + Themen-Satellit), Agenten prüfen nur
+#   news = altes News-Experiment (KI entscheidet täglich) – nur zum Vergleich, nicht gleichzeitig im selben Konto
+strategy: fund
+
+# =====================================================================================
+# Regelbasierter Fonds
+# =====================================================================================
+fund:
+  weights:                       # Anteile am Depot
+    core: 0.70                   # H2: Value + Qualität + Momentum, S&P-500-Aktien
+    trend: 0.20                  # Schutzschicht: Welt-ETF im Aufwärtstrend, sonst kurze US-Staatsanleihen
+    theme: 0.10                  # Themen-Satellit: nur Themen-Aktien, die durch das H2-Tor kommen
+
+  core:                          # Regeln exakt wie docs/preregistration/H2.md (V1) im Backtest-Projekt
+    top_n: 40
+    buffer_n: 80                 # gehaltene Aktie bleibt, solange sie unter den Top 80 ist
+    sector_cap_share: 0.25       # max. 25 % der Plätze pro Sektorgruppe
+    rebalance_months: [4, 10]    # halbjährlich: erster Lauf ab 1. April und 1. Oktober (Backtest-Variante V3)
+    exclude_financials: true     # SIC 6000-6799 (Banken, Versicherer, REITs)
+
+  trend:
+    risk_on: URTH                # iShares MSCI World
+    risk_off: SGOV               # 0-3 Monate US-Staatsanleihen
+    sma_months: 10               # Kurs über dem 10-Monats-Durchschnitt = Aufwärtstrend
+    check: monthly               # erster Lauf jedes Monats
+
+  theme:
+    # Themenliste FESTGESCHRIEBEN am 2026-12-11. Nicht nachträglich ändern (sonst Rückschaufehler);
+    # Änderungen nur mit Datum als neue Version.
+    max_per_theme: 2
+    max_stocks: 4
+    min_score_pct: 0.5           # H2-Tor: Gesamtscore mindestens im oberen Halb des Universums
+    lists:
+      KI-Infrastruktur: [NVDA, AVGO, AMD, ANET, VRT, MU, DELL, SMCI]
+      Strom: [VST, CEG, NRG, GEV, ETN, PWR, NEE]
+      Robotik: [ISRG, ROK, TER, SYM, ZBRA, CGNX]
+      Ruestung: [LMT, RTX, NOC, GD, LHX, HII, KTOS]
+
+  research:                      # Research-Agent (KI): Memo + Warnsignal-Prüfung für jeden NEUEN Kauf
+    enabled: true
+    model: claude-opus-5-5
+    effort: low
+    max_memos_per_run: 60        # danach wird ohne Memo gekauft (und so im Journal markiert)
+    veto_on_red_flag: true       # harte Warnsignale (Übernahme läuft, Insolvenz, Betrugsvorwurf) blockieren den Kauf
+
+  risk:
+    max_position_pct: 0.06       # keine Einzelaktie über 6 % (ETF der Trend-Schicht ausgenommen)
+    min_price: 5.0
+    min_order_usd: 100           # kleinere Anpassungen werden nicht gehandelt (Kosten)
+    drawdown_alert_pct: 0.25     # nur Warnung im Log, KEIN Zwangsverkauf (Schutz macht die Trend-Schicht)
+
+  benchmarks: [URTH, SPY, QUAL]  # Vergleich im Report (kein Optimierungsziel)
+  data_max_age_days: 60          # SEC-Daten älter als das werden vor einem Umbau neu geladen
+
+# =====================================================================================
+# Altes News-Experiment (strategy: news)
+# =====================================================================================
+# Aktien-Universum: Liste, die das System beobachtet.
+# Tipp: lieber 20-50 Mid Caps als die "Magnificent 7" – dort ist der Vorsprung kleiner.
+universe:
+  - AAPL
+  - MSFT
+  - NVDA
+  - AMD
+  - CRWD
+  - DDOG
+  - SHOP
+  - UBER
+  - ABNB
+  - SNOW
+  - PLTR
+  - NET
+  - ZS
+  - MDB
+  - TTD
+
+benchmark: SPY         # Daran misst sich das System. Schlägt es SPY nicht, lohnt es sich nicht.
+
+# Ereignis-Filter: Nur Aktien mit einem Ereignis werden von der KI analysiert (spart API-Kosten).
+event_filter:
+  news_lookback_hours: 24
+  min_news_count: 1          # mindestens so viele News in der Lookback-Zeit
+  min_abs_move_pct: 3.0      # ODER Tagesbewegung von mindestens 3 %
+  min_volume_ratio: 1.8      # ODER Volumen 1,8x über dem 20-Tage-Schnitt
+  max_symbols_per_run: 8     # harte Obergrenze pro Lauf (Kostenschutz)
+
+# Claude-Modelle. Standard ist Opus 5.5 für alles.
+# Zum Sparen kannst du die Analysten z. B. auf claude-haiku-5-5 oder claude-sonnet-5-5 umstellen.
+llm:
+  backend: abo                  # abo = über Claude Code + dein Pro-Abo (zählt zum Abo-Limit)
+                                # api = über die Claude API (braucht Guthaben in console.anthropic.com)
+  max_daily_calls: 80           # Abo-Schutz: max. KI-Aufrufe pro Tag (Fonds-Aufbau ~45 Memos, sonst meist 0)
+  analyst_model: claude-opus-5-5
+  analyst_effort: low
+  manager_model: claude-opus-5-5
+  manager_effort: high
+  max_daily_llm_cost_usd: 5.0   # danach stoppt der Lauf (Kosten-Not-Aus)
+
+# Risiko-Regeln – fester Code, die KI kann sie NICHT umgehen.
+risk:
+  max_position_pct: 0.05          # max. 5 % des Depots pro Aktie
+  max_gross_exposure_pct: 0.60    # max. 60 % investiert, Rest Cash
+  max_open_positions: 10
+  min_confidence: 0.65            # Entscheidungen darunter werden ignoriert
+  stop_loss_pct: 0.08             # Stop-Loss 8 % unter Einstieg
+  take_profit_pct: 0.20           # Gewinnmitnahme 20 % über Einstieg
+  max_daily_loss_pct: 0.02        # Tagesverlust > 2 % => keine neuen Käufe heute
+  max_drawdown_pct: 0.15          # Drawdown > 15 % vom Höchststand => Not-Aus, nur noch Verkäufe
+  allow_short: false
+  min_price: 5.0                  # keine Penny Stocks
+  max_trades_per_day: 6
+
+# Für ehrliche Paper-Ergebnisse: simulierte Kosten je Trade (Slippage + Gebühren)
+paper_cost_bps: 15                # 0,15 % pro Trade
+
+journal_path: data/journal.sqlite

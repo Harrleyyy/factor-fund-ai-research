@@ -1,0 +1,9 @@
+anthropic
+alpaca-py
+pandas
+pydantic
+pyyaml
+python-dotenv
+pytest
+pyarrow
+requests
