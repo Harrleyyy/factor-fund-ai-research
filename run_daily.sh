@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Täglicher Lauf des KI-Hedgefonds auf Linux / Raspberry Pi (wird per cron gestartet).
+# Täglicher Lauf des Faktorfonds auf Linux / Raspberry Pi (wird per cron gestartet).
 # Ausgabe landet in data/logs/JJJJ-MM-TT.log
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 export PATH="$HOME/.local/bin:$PATH"

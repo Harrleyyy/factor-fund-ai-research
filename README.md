@@ -1,4 +1,6 @@
-# KI-Hedgefonds (Paper-Trading)
+# factor-fund-ai-research
+
+**Faktorfonds mit KI-Research (Paper-Trading)**
 
 Ein **regelbasierter Aktienfonds mit KI-Research**, der vollautomatisch über ein **Alpaca-Paper-Konto**
 handelt, also mit Spielgeld statt echtem Geld.
@@ -85,16 +87,18 @@ Windows-Aufgabe **„KI-Hedgefonds Tageslauf“**: Mo–Fr **16:30** (= 10:30 Ne
 `run_daily.ps1`, Logs in `data\logs\`. Läuft nur, wenn der PC an ist; verpasste Läufe werden nachgeholt.
 Ist die Börse zu (Feiertag, nachgeholter Lauf am Abend), sendet der Lauf keine Orders.
 
-## Betrieb auf dem Raspberry Pi (läuft ohne deinen PC)
+## Betrieb auf einem Server (läuft ohne deinen PC)
 
-Voraussetzung: Pi 3 oder neuer mit **Raspberry Pi OS Lite (64-bit)**, SSH aktiviert.
+Geht auf einem Linux-Server (z. B. Google Cloud e2-micro mit Debian 12, gratis) oder auf einem
+Raspberry Pi 3+ mit Raspberry Pi OS Lite (64-bit). 1 GB RAM reicht.
 
 ```bash
-tar xzf ki-hedgefonds-pi.tgz && cd ki-hedgefonds
-bash deploy/setup_pi.sh            # Python, Claude Code, Zeitzone, Swap
-claude setup-token                 # Token in .env als CLAUDE_CODE_OAUTH_TOKEN=... eintragen
+git clone https://github.com/Harrleyyy/factor-fund-ai-research.git && cd factor-fund-ai-research
+cp .env.example .env && nano .env      # Alpaca-Keys und SEC_USER_AGENT eintragen
+bash deploy/setup_server.sh            # Python, Claude Code, Zeitzone, Swap (Pi: deploy/setup_pi.sh)
+claude setup-token                     # Token in .env als CLAUDE_CODE_OAUTH_TOKEN=... eintragen
 .venv/bin/python -m hedgefund check
-bash deploy/setup_pi.sh --cron     # täglicher Lauf Mo–Fr 16:30
+bash deploy/setup_server.sh --cron     # täglicher Lauf Mo–Fr 16:30 deutscher Zeit
 ```
 
 Danach die Windows-Aufgabe deaktivieren, sonst laufen zwei Fonds auf demselben Konto.

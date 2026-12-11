@@ -43,7 +43,7 @@ def cmd_run(args) -> int:
 
     cfg, journal, broker, market = _setup(args.dry_run)
     mode = "LIVE (ECHTGELD)" if cfg.is_live else "PAPER"
-    print(f"=== KI-Hedgefonds Lauf {datetime.now():%Y-%m-%d %H:%M} | {mode} | Strategie {cfg.strategy}"
+    print(f"=== Faktorfonds Lauf {datetime.now():%Y-%m-%d %H:%M} | {mode} | Strategie {cfg.strategy}"
           f"{' | DRY-RUN' if args.dry_run else ''} ===")
     if cfg.mode == "live" and not cfg.is_live:
         print("Hinweis: config.yaml steht auf live, aber LIVE_TRADING_CONFIRMED ist nicht 'yes' -> Paper-Konto.")
@@ -159,7 +159,7 @@ def cmd_seed(args) -> int:
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(prog="hedgefund", description="KI-Hedgefonds (Paper-Trading)")
+    ap = argparse.ArgumentParser(prog="hedgefund", description="Faktorfonds mit KI-Research (Paper-Trading)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="einen Handelslauf ausführen")
     r.add_argument("--dry-run", action="store_true", help="alles ausführen, aber keine Orders senden")

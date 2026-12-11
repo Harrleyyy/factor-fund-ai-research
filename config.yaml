@@ -1,4 +1,4 @@
-# KI-Hedgefonds – Konfiguration
+# factor-fund-ai-research – Konfiguration
 # Alles, was du ohne Code-Änderung anpassen willst, steht hier.
 
 mode: paper            # paper | live  (live wird zusätzlich durch LIVE_TRADING_CONFIRMED=yes in .env geschützt)

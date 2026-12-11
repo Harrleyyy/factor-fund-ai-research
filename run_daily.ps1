@@ -1,4 +1,4 @@
-# Täglicher Lauf des KI-Hedgefonds (wird von der Windows-Aufgabenplanung gestartet).
+# Täglicher Lauf des Faktorfonds (wird von der Windows-Aufgabenplanung gestartet).
 # Ausgabe landet in data\logs\JJJJ-MM-TT.log
 $ErrorActionPreference = "Continue"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path

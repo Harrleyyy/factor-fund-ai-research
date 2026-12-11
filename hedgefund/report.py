@@ -107,7 +107,7 @@ def build_fund_report(cfg: Config, journal: Journal, market) -> str:
 def build_report(cfg: Config, journal: Journal, market) -> str:
     if cfg.strategy == "fund":
         return build_fund_report(cfg, journal, market)
-    lines = ["=== KI-Hedgefonds Report ==="]
+    lines = ["=== News-Experiment Report ==="]
     eq = journal.equity_series()
     if len(eq) < 2:
         return "\n".join(lines + ["Noch zu wenig Daten – mindestens zwei Handelstage nötig."])
